@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percentage change, step by step</title>
+<style>
+body{font:1.1rem/1.6 system-ui,sans-serif;max-width:32rem;margin:auto;padding:1.5rem;background:#fff;color:#1c2b45}
+input{font:inherit;width:8rem}
+button{font:inherit;padding:.5rem 1rem}
+li{margin:.5rem 0}
+</style>
+</head>
+<body>
+<h1>Percentage change, step by step</h1>
+<p><label>Old value <input id="old" type="number" value="200"></label></p>
+<p><label>New value <input id="new" type="number" value="250"></label></p>
+<button id="go">Calculate</button>
+<ol id="steps" aria-live="polite"></ol>
+<script>
+const $=id=>document.getElementById(id);
+function show(){
+  const a=$("old").value, b=$("new").value;
+  let lines;
+  if(a===""||b==="") lines=["Enter both values."];
+  else if(Number(a)===0) lines=["The old value is 0, so percentage change can’t be calculated."];
+  else{
+    const d=b-a, r=d/Math.abs(a), p=r*100, n=x=>+x.toFixed(4);
+    lines=[`Find the difference: ${b} − (${a}) = ${n(d)}`,
+      `Divide by the size of the old value: ${n(d)} ÷ ${Math.abs(a)} = ${n(r)}`,
+      `Multiply by 100: ${n(r)} × 100 = ${n(p)}%`,
+      p>0?`Answer: a ${n(p)}% increase.`:p<0?`Answer: a ${n(-p)}% decrease.`:"Answer: no change."];
+  }
+  $("steps").replaceChildren(...lines.map(t=>Object.assign(document.createElement("li"),{textContent:t})));
+}
+$("go").onclick=show;
+show();
+</script>
+</body>
+</html>
