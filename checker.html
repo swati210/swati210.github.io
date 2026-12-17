@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Keyword Checker</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1.5rem;background:#fff;color:#102a35}
+textarea{box-sizing:border-box;width:100%;height:10rem;font:inherit;margin-bottom:1rem}
+button{font:inherit;padding:.6rem 1.2rem;background:#006d77;color:#fff;border:0;border-radius:.4rem}
+</style>
+</head>
+<body>
+<h1>Resume keyword checker</h1>
+<p>Your text stays in your browser.</p>
+<label for="job">Job description</label><textarea id="job"></textarea>
+<label for="cv">Your resume</label><textarea id="cv"></textarea>
+<button id="go">Check keywords</button>
+<div id="out" aria-live="polite"></div>
+<script>
+const skills=["Python","SQL","Java","JavaScript","R","C++","Pandas","NumPy","Scikit-learn","PyTorch","TensorFlow","Keras","Machine Learning","Deep Learning","NLP","Computer Vision","LLM","RAG","LangChain","LangGraph","FAISS","ChromaDB","MLOps","Kedro","Airflow","FastAPI","Flask","Docker","Kubernetes","Git","CI/CD","AWS","GCP","Azure","Spark","Power BI","Tableau","Excel","Statistics","ETL","REST API","Prompt Engineering","MCP"];
+const has=(text,s)=>{
+  const word=s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[ -]/g,"[ -]?");
+  return new RegExp("(^|[^a-z0-9+])"+word+"s?(?![a-z0-9+])",s==="R"?"":"i").test(text);
+};
+const $=id=>document.getElementById(id);
+$("go").onclick=()=>{
+  const wanted=skills.filter(s=>has($("job").value,s));
+  if(!wanted.length||!$("cv").value.trim()){$("out").textContent="Paste both texts. The job description must mention at least one skill this tool knows.";return;}
+  const found=wanted.filter(s=>has($("cv").value,s)), missing=wanted.filter(s=>!found.includes(s));
+  $("out").innerText=`Matched ${found.length} of ${wanted.length} skills.\n\nFound: ${found.join(", ")||"none"}\n\nNot found: ${missing.join(", ")||"none"}`;
+};
+</script>
+</body>
+</html>
