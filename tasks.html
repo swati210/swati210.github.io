@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swati's study tasks</title>
+<style>
+body{font:1.05rem/1.6 system-ui,sans-serif;max-width:32rem;margin:auto;padding:1.5rem;background:#fff;color:#26213f}
+input[type=text]{font:inherit;width:65%;padding:.4rem}
+button{font:inherit;padding:.4rem .8rem}
+li{margin:.5rem 0}
+li button{margin-left:.75rem}
+</style>
+</head>
+<body>
+<h1>Swati’s study tasks</h1>
+<input id="text" type="text" aria-label="New task" placeholder="Add a task"> <button id="add">Add task</button>
+<ul id="list"></ul>
+<p id="count"></p>
+<script>
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem("tasks"))||[];}catch{}
+const $=id=>document.getElementById(id);
+function draw(){
+  try{localStorage.setItem("tasks",JSON.stringify(tasks));}catch{}
+  $("list").replaceChildren(...tasks.map((t,i)=>{
+    const li=document.createElement("li"), box=document.createElement("input"), del=document.createElement("button");
+    box.type="checkbox"; box.checked=t.done; box.onchange=()=>{t.done=box.checked;draw();};
+    del.textContent="Delete"; del.onclick=()=>{tasks.splice(i,1);draw();};
+    const label=document.createElement("label"); label.append(box," "+t.name);
+    li.append(label,del); return li;
+  }));
+  $("count").textContent=`${tasks.filter(t=>!t.done).length} tasks left`;
+}
+function add(){
+  const name=$("text").value.trim();
+  if(name){tasks.push({name,done:false});$("text").value="";draw();}
+}
+$("add").onclick=add;
+$("text").onkeydown=e=>{if(e.key==="Enter")add();};
+draw();
+</script>
+</body>
+</html>
