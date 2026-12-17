@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubric scorer</title>
+<style>
+body{font:1.05rem/1.6 system-ui,sans-serif;max-width:36rem;margin:auto;padding:1.5rem;background:#fff;color:#102a35}
+textarea{box-sizing:border-box;width:100%;height:8rem;font:inherit}
+input{font:inherit;width:4rem}
+</style>
+</head>
+<body>
+<h1>Rubric scorer</h1>
+<p>Prompt: Explain RAG to a beginner.</p>
+<p><label>Paste the answer<br><textarea></textarea></label></p>
+<div id="list"></div>
+<h2 id="total" aria-live="polite"></h2>
+<script>
+const rubric=[["Accuracy: retrieves information and gives it to the model before it answers",4],["Simplicity: plain words, technical terms explained",3],["Example: one relevant everyday example",2],["Limits: says answers can still be wrong",1]];
+const list=document.getElementById("list");
+for(const [text,max] of rubric){
+  const p=document.createElement("p"), label=document.createElement("label"), input=document.createElement("input");
+  Object.assign(input,{type:"number",min:0,max,value:0});
+  input.oninput=()=>{input.value=Math.min(max,Math.max(0,Number(input.value)));total();};
+  label.append(`${text} (out of ${max}) `,input); p.append(label); list.append(p);
+}
+function total(){
+  const sum=[...list.querySelectorAll("input")].reduce((t,i)=>t+Number(i.value),0);
+  document.getElementById("total").textContent=`Total: ${sum} out of 10`;
+}
+total();
+</script>
+</body>
+</html>
