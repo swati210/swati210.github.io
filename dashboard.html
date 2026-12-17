@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swati's Data Dashboard</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;max-width:44rem;margin:auto;padding:1.5rem;background:#fff;color:#102a35}
+.row{display:grid;grid-template-columns:8rem 1fr 4rem;gap:.5rem;margin:.4rem 0;align-items:center}
+.bar{height:1.4rem;background:#006d77}
+#stats{font-size:1.2rem;margin:1rem 0}
+</style>
+</head>
+<body>
+<h1>Swati’s data dashboard</h1>
+<p id="source">Showing made-up sample data.</p>
+<p>Choose a CSV with a header row, names in column 1 and numbers in column 2: <input type="file" id="file" accept=".csv"></p>
+<label>Sort <select id="sort"><option value="">As listed</option><option value="hi">Highest first</option><option value="lo">Lowest first</option></select></label>
+<p id="stats"></p>
+<div id="chart"></div>
+<script>
+let data=[["Rice",40],["Wheat",55],["Maize",30],["Barley",22],["Millet",18]];
+const $=id=>document.getElementById(id);
+function draw(){
+  const rows=[...data], s=$("sort").value;
+  if(s) rows.sort((a,b)=>s==="hi"?b[1]-a[1]:a[1]-b[1]);
+  const max=Math.max(...rows.map(r=>Math.abs(r[1])))||1;
+  const total=rows.reduce((t,r)=>t+r[1],0);
+  $("stats").textContent=`Items: ${rows.length}. Total: ${total.toLocaleString()}. Average: ${(total/rows.length).toFixed(2)}.`;
+  $("chart").replaceChildren(...rows.map(([n,v])=>{
+    const row=document.createElement("div"); row.className="row";
+    const name=document.createElement("span"); name.textContent=n;
+    const track=document.createElement("div"), bar=document.createElement("div");
+    bar.className="bar"; bar.style.width=Math.abs(v)/max*100+"%"; track.append(bar);
+    const num=document.createElement("span"); num.textContent=v;
+    row.append(name,track,num); return row;
+  }));
+}
+$("sort").onchange=draw;
+$("file").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rows=(await f.text()).trim().split(/\r?\n/).slice(1)
+    .map(l=>l.split(",")).filter(c=>c[1]?.trim()&&!isNaN(c[1])).map(c=>[c[0],Number(c[1])]);
+  if(!rows.length){$("source").textContent="No usable rows found. Check the two columns.";return;}
+  data=rows; $("source").textContent="Showing "+f.name; draw();
+};
+draw();
+</script>
+</body>
+</html>
