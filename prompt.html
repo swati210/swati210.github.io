@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt builder</title>
+<style>
+body{font:1.05rem/1.6 system-ui,sans-serif;max-width:36rem;margin:auto;padding:1.5rem;background:#fff;color:#20302a}
+input,textarea{box-sizing:border-box;width:100%;font:inherit;padding:.4rem;margin-bottom:.75rem}
+textarea{height:11rem}
+button{font:inherit;padding:.5rem 1rem}
+</style>
+</head>
+<body>
+<h1>Prompt builder</h1>
+<label>Role<input value="a patient data science tutor"></label>
+<label>Task<input value="Explain overfitting"></label>
+<label>Audience<input value="a first-year student preparing for an exam"></label>
+<label>Limits<input value="Use one everyday example and no more than 120 words"></label>
+<label>Ending<input value="End with one question to check their understanding"></label>
+<label>Your prompt<textarea id="out" readonly></textarea></label>
+<button id="copy">Copy prompt</button> <span id="note" aria-live="polite"></span>
+<script>
+const f=[...document.querySelectorAll("input")], out=document.getElementById("out"), note=document.getElementById("note");
+function build(){
+  const [role,task,who,limits,end]=f.map(i=>i.value.trim().replace(/\.$/,""));
+  out.value=[role&&`You are ${role}.`,task&&`${task}.`,who&&`The audience is ${who}.`,limits&&`${limits}.`,end&&`${end}.`].filter(Boolean).join("\n");
+  note.textContent="";
+}
+f.forEach(i=>i.oninput=build);
+document.getElementById("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(out.value);note.textContent="Copied";}
+  catch{out.select();note.textContent="Press Ctrl+C to copy";}
+};
+build();
+</script>
+</body>
+</html>
