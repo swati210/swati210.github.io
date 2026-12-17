@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-checking weekend planner</title>
+<style>
+body{font:1.05rem/1.6 system-ui,sans-serif;max-width:36rem;margin:auto;padding:1.5rem;background:#fff;color:#102a35}
+input{font:inherit;width:6rem}
+button{font:inherit;padding:.6rem 1.2rem;background:#006d77;color:#fff;border:0;border-radius:.4rem}
+</style>
+</head>
+<body>
+<h1>Weekend planner</h1>
+<p><label>Budget in rupees <input id="money" type="number" min="0" value="500"></label></p>
+<p><label>Free hours <input id="hours" type="number" min="1" value="8"></label></p>
+<button id="go">Make my plan</button>
+<h2>Plan</h2><ul id="plan"></ul>
+<h2>How it checked itself</h2><ol id="log"></ol>
+<script>
+// name, cost in rupees (example estimates), hours
+const ideas=[["Movie at a cinema",300,3],["Lunch with friends",400,2],["Visit a local market",150,2],["Online course lesson",0,2],["Walk in a park",0,1],["Read a book",0,2],["Cook a new dish",200,2]];
+const $=id=>document.getElementById(id);
+const li=text=>Object.assign(document.createElement("li"),{textContent:text});
+$("go").onclick=()=>{
+  const money=Number($("money").value), hours=Number($("hours").value);
+  let plan=ideas.slice(0,4);
+  const log=[];
+  const sum=i=>plan.reduce((t,p)=>t+p[i],0);
+  while(plan.length&&(sum(1)>money||sum(2)>hours)){
+    const i=sum(1)>money?1:2;
+    const worst=plan.reduce((a,b)=>b[i]>a[i]?b:a);
+    log.push(`Over ${i===1?"budget":"time"}, so removed: ${worst[0]}.`);
+    plan=plan.filter(p=>p!==worst);
+  }
+  for(const idea of ideas.slice(4)){
+    if(sum(1)+idea[1]<=money&&sum(2)+idea[2]<=hours){plan.push(idea);log.push(`Room left, so added: ${idea[0]}.`);}
+  }
+  log.push(`Final check passed: ₹${sum(1)} of ₹${money}, ${sum(2)} of ${hours} hours.`);
+  $("plan").replaceChildren(...plan.map(p=>li(`${p[0]} (₹${p[1]}, ${p[2]} h)`)));
+  $("log").replaceChildren(...log.map(li));
+};
+</script>
+</body>
+</html>
